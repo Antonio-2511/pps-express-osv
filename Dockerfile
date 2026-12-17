@@ -12,10 +12,13 @@ WORKDIR /app
 # package-lock.json, si existe, permite reproducir exactamente las versiones instaladas.
 COPY package*.json ./
 
-# Instala únicamente las dependencias necesarias para ejecutar la aplicación.
-# --omit=dev evita instalar las dependencias de desarrollo,
-# como herramientas de test, linting o utilidades no necesarias en producción.
-RUN npm install --omit=dev
+# FIX OSV-Scanner: actualiza los paquetes del sistema, instala las versiones
+# exactas corregidas y elimina npm y yarn, que traen librerías vulnerables
+# y no hacen falta para ejecutar la aplicación
+RUN apk upgrade --no-cache \
+    && npm ci --omit=dev \
+    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+              /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*
 
 # Copia el código fuente de la aplicación dentro del contenedor.
 COPY src ./src
